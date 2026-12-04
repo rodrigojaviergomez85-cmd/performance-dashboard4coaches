@@ -37,6 +37,7 @@ const TABLAS = {
       "feedback_type",
       "comentario",
       "applicable",
+      "prom_final",
     ],
   },
   dsat: {
@@ -202,6 +203,7 @@ const ESQUEMAS = {
     nota_final: nota,
     nota_suc: z.number().nullable(),
     evaluating_time: z.number().nullable(),
+    prom_final: nota,
     applicable: z.union([z.literal(0), z.literal(1)]),
   }).catchall(txt),
   dsat: z.object({

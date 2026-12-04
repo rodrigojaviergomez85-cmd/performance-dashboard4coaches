@@ -150,6 +150,8 @@ export const CONFIGS: Record<ClaveTabla, ConfigPestana> = {
           // Comentario solo informativo: se recorta para no exceder el límite de texto.
           comentario: texto(fila["comentario"])?.slice(0, 4000) ?? null,
           applicable: 1,
+          // PROM FINAL oficial de COACHES TRACK (si el archivo lo trae).
+          prom_final: numero(fila["__prom_final"]),
         },
       };
     },

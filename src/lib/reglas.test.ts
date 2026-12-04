@@ -253,3 +253,15 @@ describe("retencionPorNivel", () => {
     expect(r[0]!.retencion).toBeCloseTo((1 - 20 / 117.5) * 100, 6);
   });
 });
+
+import { promedioQaMes } from "./reglas";
+describe("promedioQaMes", () => {
+  it("usa el PROM FINAL oficial cuando el archivo lo trae", () => {
+    // Abel: notas 6, 7.5, 8, 8.5 (promedio 7.5) pero PROM FINAL oficial 8.
+    const filas = [6, 7.5, 8, 8.5].map((n) => ({ nota_final: n, prom_final: 8 }));
+    expect(promedioQaMes(filas)).toBe(8);
+  });
+  it("sin PROM FINAL calcula el promedio de las notas", () => {
+    expect(promedioQaMes([{ nota_final: 6, prom_final: null }, { nota_final: 9, prom_final: null }])).toBe(7.5);
+  });
+});

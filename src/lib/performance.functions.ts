@@ -13,6 +13,7 @@ import {
   fraseQa,
   notaValida,
   promedioQa,
+  promedioQaMes,
   rangoQa,
   redondear2,
   resumenIncidencias,
@@ -170,14 +171,15 @@ export const panelDesempeno = createServerFn({ method: "POST" })
           .lt("period_month", mesInicio(data.year + 1, 1)),
     );
 
-    const qa = await todasLasFilas<{ fecha_ingresado: string; nota_final: number | null }>(() =>
+    const qa = await todasLasFilas<{ fecha_ingresado: string; nota_final: number | null; prom_final: number | null }>(() =>
       supabaseAdmin
         .from("qa_evaluaciones")
-        .select("fecha_ingresado, nota_final")
+        .select("id, fecha_ingresado, nota_final, prom_final")
         .eq("coach_id", coachId)
         .eq("applicable", 1)
         .gte("fecha_ingresado", qaDesde(data.year))
-        .lt("fecha_ingresado", qaHasta(data.year)),
+        .lt("fecha_ingresado", qaHasta(data.year))
+        .order("id", { ascending: true }),
     );
     const periodosQa = await leerPeriodosQa(supabaseAdmin);
     const qaMes = (f: string) => {
@@ -276,8 +278,9 @@ export const panelDesempeno = createServerFn({ method: "POST" })
         return m >= inicioMes && m < inicioMes + 3;
       })
       .map((q) => q.nota_final);
-    const resumenQa = (notas: unknown[]) => {
-      const p = promedioQa(notas);
+    const resumenQa = (filasMes: typeof qa) => {
+      const notas = filasMes.map((q) => q.nota_final);
+      const p = promedioQaMes(filasMes);
       return {
         promedio: redondear2(p),
         frase: fraseQa(p),
@@ -290,11 +293,11 @@ export const panelDesempeno = createServerFn({ method: "POST" })
       return {
         mes,
         etiqueta: MESES[mes - 1]!,
-        ...resumenQa(qa.filter((q) => qaMes(q.fecha_ingresado) === mes).map((q) => q.nota_final)),
+        ...resumenQa(qa.filter((q) => qaMes(q.fecha_ingresado) === mes)),
       };
     });
     // Q Total = promedio de los promedios mensuales (solo meses con evaluaciones), no de todas las evaluaciones.
-    const promediosMes = qaMeses.map((m) => promedioQa(qa.filter((q) => qaMes(q.fecha_ingresado) === m.mes).map((q) => q.nota_final))).filter((p): p is number => p !== null);
+    const promediosMes = qaMeses.map((m) => promedioQaMes(qa.filter((q) => qaMes(q.fecha_ingresado) === m.mes))).filter((p): p is number => p !== null);
     const qaTrimestreProm = promediosMes.length ? promediosMes.reduce((a, p) => a + p, 0) / promediosMes.length : null;
     const qaTotal = {
       promedio: redondear2(qaTrimestreProm),
@@ -386,7 +389,7 @@ export const panelDesempeno = createServerFn({ method: "POST" })
     const anual = Array.from({ length: 12 }, (_, i) => {
       const mes = i + 1;
       const d = dsatDeMes(mes);
-      const q = promedioQa(qa.filter((x) => qaMes(x.fecha_ingresado) === mes).map((x) => x.nota_final));
+      const q = promedioQaMes(qa.filter((x) => qaMes(x.fecha_ingresado) === mes));
       const filasNl = nl.filter((x) => mesDe(x.fecha) === mes);
       const ev = filasNl.filter((x) => (x.resultado ?? "") !== "Pending").length;
       const ap = filasNl.filter((x) => x.resultado === "Approved").length;
@@ -578,7 +581,7 @@ export const detalleQa = createServerFn({ method: "POST" })
       supabaseAdmin
         .from("qa_evaluaciones")
         .select(
-          "id, fecha_ingresado, fecha_monitoreo, clave, quality_type, level, horario, gerente, nota_final, area_mejora, applicable",
+          "id, fecha_ingresado, fecha_monitoreo, clave, quality_type, level, horario, gerente, nota_final, prom_final, area_mejora, applicable",
         )
         .eq("coach_id", coachId)
         .eq("applicable", 1)
@@ -589,8 +592,11 @@ export const detalleQa = createServerFn({ method: "POST" })
         .filter((f: any) => f.qaMes && f.qaMes.year === data.year && f.qaMes.month >= inicioMes && f.qaMes.month < inicioMes + 3),
     );
 
-    // Misma función que el panel: excluye notas vacías.
-    const prom = promedioQa(filas.map((f) => f.nota_final));
+    // Misma regla que el panel: promedio de los promedios mensuales (PROM FINAL oficial si existe).
+    const proms = [0, 1, 2]
+      .map((n) => promedioQaMes(filas.filter((f: any) => f.qaMes.month === inicioMes + n)))
+      .filter((p): p is number => p !== null);
+    const prom = proms.length ? proms.reduce((x, p) => x + p, 0) / proms.length : null;
 
     return {
       resumen: { frase: fraseQa(prom), rango: rangoQa(prom), registros: filas.length },

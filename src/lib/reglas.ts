@@ -19,6 +19,18 @@ export function promedioQa(notas: unknown[]): number | null {
   return validas.reduce((a, b) => a + b, 0) / validas.length;
 }
 
+/**
+ * Promedio QA de un mes: si el archivo trajo el PROM FINAL oficial (COACHES TRACK),
+ * se usa ese valor; si no, el promedio de las notas.
+ */
+export function promedioQaMes(filas: { nota_final: unknown; prom_final?: unknown }[]): number | null {
+  for (const f of filas) {
+    const oficial = notaValida(f.prom_final);
+    if (oficial !== null) return oficial;
+  }
+  return promedioQa(filas.map((f) => f.nota_final));
+}
+
 export function fraseQa(promedio: number | null): string | null {
   if (promedio === null) return null;
   if (promedio >= 10) return "Excellente Plus!";

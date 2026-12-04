@@ -389,7 +389,29 @@ export async function leerHojaQa(archivo: File): Promise<Record<string, unknown>
   } catch {
     return leerHoja(archivo, QA_ANTIGUO_ENCABEZADOS);
   }
-  return filas.map(normalizarFilaQaData);
+  let oficiales = new Map<number, number>();
+  try {
+    oficiales = promediosOficialesQa(await leerHoja(archivo, ["ID Coach", "PROM FINAL"]));
+  } catch {
+    // Sin hoja COACHES TRACK: el promedio se calcula con las evaluaciones.
+  }
+  return filas.map((f) => {
+    const salida = normalizarFilaQaData(f);
+    const id = Math.trunc(Number(salida["id coach"] ?? salida["coach id"]));
+    salida["__prom_final"] = oficiales.get(id) ?? null;
+    return salida;
+  });
+}
+
+/** PROM FINAL de la hoja COACHES TRACK por ID Coach; "—" o vacío se ignoran (pura, para pruebas). */
+export function promediosOficialesQa(filas: Record<string, unknown>[]): Map<number, number> {
+  const salida = new Map<number, number>();
+  for (const f of filas) {
+    const id = entero(f["id coach"]);
+    const prom = numero(f["prom final"]);
+    if (id !== null && prom !== null && prom >= 0 && prom <= 10) salida.set(id, prom);
+  }
+  return salida;
 }
 
 /** Convierte una fila de QA DATA al formato anterior (pura, para pruebas). */

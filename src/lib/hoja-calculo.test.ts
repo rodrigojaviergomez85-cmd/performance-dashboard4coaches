@@ -12,3 +12,15 @@ describe("mes desde el nombre del archivo", () => {
     expect(mesDesdeNombre("reporte.xlsx", "2026-10")).toBeNull();
   });
 });
+
+import { promediosOficialesQa } from "./hoja-calculo";
+describe("promediosOficialesQa", () => {
+  it("lee PROM FINAL por ID Coach e ignora guiones", () => {
+    const m = promediosOficialesQa([
+      { "id coach": 3271, "prom final": 8 },
+      { "id coach": 1550, "prom final": "—" },
+    ]);
+    expect(m.get(3271)).toBe(8);
+    expect(m.has(1550)).toBe(false);
+  });
+});
