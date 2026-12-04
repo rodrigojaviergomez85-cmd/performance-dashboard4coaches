@@ -27,6 +27,7 @@ export type Database = {
           level: string | null
           syllabus: string | null
         }
+        ComputedFields: never
         Insert: {
           applicable?: number
           class_id: number
@@ -58,21 +59,22 @@ export type Database = {
           accion: string
           actor_id: string | null
           creado: string
-          detalle: Json
+          detalle: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
           accion: string
           actor_id?: string | null
           creado?: string
-          detalle?: Json
+          detalle?: NonNullable<Json>
           id?: string
         }
         Update: {
           accion?: string
           actor_id?: string | null
           creado?: string
-          detalle?: Json
+          detalle?: NonNullable<Json>
           id?: string
         }
         Relationships: []
@@ -95,6 +97,7 @@ export type Database = {
           sucursal: string | null
           tenure: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           auth_user_id?: string | null
@@ -173,6 +176,7 @@ export type Database = {
           token: string | null
           trainee_name: string | null
         }
+        ComputedFields: never
         Insert: {
           aplica_coach?: string | null
           bist_comment?: string | null
@@ -276,6 +280,7 @@ export type Database = {
           teacher_name: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           applicable?: number
           class_id?: number | null
@@ -326,6 +331,7 @@ export type Database = {
           primera_semana: boolean
           score: number
         }
+        ComputedFields: never
         Insert: {
           coach_id: number
           comentario?: string | null
@@ -367,6 +373,7 @@ export type Database = {
           student_id: number | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string | null
           coach?: string | null
@@ -428,6 +435,7 @@ export type Database = {
           week: number | null
           whodidit: string | null
         }
+        ComputedFields: never
         Insert: {
           anio?: number | null
           applicable?: number
@@ -493,6 +501,7 @@ export type Database = {
           teacher_id: number | null
           teacher_name: string | null
         }
+        ComputedFields: never
         Insert: {
           coordinator?: string | null
           creado?: string
@@ -529,6 +538,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           creado?: string
           descripcion?: string | null
@@ -573,6 +583,7 @@ export type Database = {
           student_id: number | null
           syllabus: string | null
         }
+        ComputedFields: never
         Insert: {
           class_id: number
           coach?: string | null
@@ -611,6 +622,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           creado?: string
           email: string
@@ -631,6 +643,7 @@ export type Database = {
           umbral_great: number
           umbral_superstar: number
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           min_encuestas?: number
@@ -665,6 +678,7 @@ export type Database = {
           syllabus: string | null
           week: number | null
         }
+        ComputedFields: never
         Insert: {
           applicable?: number
           clase?: string | null
@@ -729,6 +743,7 @@ export type Database = {
           type_qa: string | null
           week: string | null
         }
+        ComputedFields: never
         Insert: {
           applicable?: number
           area_mejora?: string | null
@@ -797,6 +812,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -841,6 +857,7 @@ export type Database = {
           retention_pct: number | null
           sucursal: string | null
         }
+        ComputedFields: never
         Insert: {
           active_students?: number | null
           category?: string | null
@@ -889,6 +906,7 @@ export type Database = {
           motivo: string | null
           revisor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado?: string
           cuenta?: boolean
